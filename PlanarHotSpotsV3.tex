@@ -1,0 +1,1261 @@
+% Build with latexmk -pdf -halt-on-error -interaction=nonstopmode PlanarHotSpotsV3.tex
+% Typesetting preamble and title macros adapted from the OpenAI math repository.
+% https://github.com/openai/math/blob/main/preprints/The-strong-Birch-and-Swinnerton-Dyer-conjecture-for-elliptic-curves-over-Q-December-25-2026/build/main.tex
+% Source blob c2e7f91dee94b879909ed21b8987f74675427d92. Changes include an
+% anonymous byline, new metadata, notation, manuscript and bibliography.
+% The template's Apache 2.0 license follows the end of the document.
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,textwidth=6.25in,textheight=8.85in,centering,headsep=16pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools,mathrsfs}
+\usepackage{graphicx,xcolor,needspace,etoolbox}
+\usepackage{booktabs,longtable,array,enumitem,multicol,tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,decorations.pathreplacing}
+\definecolor{navy}{HTML}{173752}
+\definecolor{teal}{HTML}{18595E}
+\definecolor{stone}{HTML}{535D65}
+\definecolor{linegray}{HTML}{A4BCC1}
+\colorlet{sea}{black}
+\definecolor{linkink}{HTML}{174457}
+\definecolor{wash}{HTML}{EEF5F6}
+\usepackage[hidelinks,
+  linktoc=all,pdfdisplaydoctitle=true,bookmarksnumbered,pdfencoding=auto,psdextra,
+  pdftitle={Planar hot spots without boundary regularity},
+  pdfauthor={Anonymous},pdflang={en-US}]{hyperref}
+\usepackage{bookmark,refcount,xurl}
+\definecolor{ocean}{HTML}{006566}
+\definecolor{pale}{HTML}{EFF6F6}
+\usepackage[capitalise,noabbrev,nameinlink]{cleveref}
+\hypersetup{bookmarksdepth=3}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\allowdisplaybreaks[2]
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+% Place each statement's link target on the printed heading. The page
+% builder can break between the counter step and this deferred heading.
+\AddToHook{cmd/@thm/before}{\LinkTargetOff}
+\AddToHook{cmd/deferred@thm@head/before}{\LinkTargetOn}
+\makeatletter
+\AddToHook{cmd/thmhead/before}{\MakeLinkTarget{\@currentcounter}}
+
+\makeatother
+% Let adjacent AMS headings share their vertical space.
+\makeatletter
+\let\ReserveHeading\Needspace
+\@ifpackagelater{needspace}{2010/09/13}{}{%
+  \@ifundefined{@needsp@}{}{%
+    \let\ReserveHeading\@needsp@
+    \patchcmd{\ReserveHeading}{\penalty-100}{\addpenalty{-100}}%
+      {}{\let\ReserveHeading\Needspace}}}
+\makeatother
+\pretocmd{\section}{\ReserveHeading{7\baselineskip}}{}{}
+\pretocmd{\subsection}{\ReserveHeading{6\baselineskip}}{}{}
+\pretocmd{\subsubsection}{\ReserveHeading{5\baselineskip}}{}{}
+% Retain each statement's type in cleveref when it shares the theorem counter.
+\newcommand{\reservehead}[1]{%
+  \AtBeginEnvironment{#1}{\crefalias{theorem}{#1}}%
+  \BeforeBeginEnvironment{#1}{\ReserveHeading{3.5\baselineskip}}}
+\forcsvlist{\reservehead}{theorem,lemma,proposition,corollary,claim,definition,convention,construction,notation,assumption,example,remark,hypothesis}
+% Use the AMS Cyrillic letter and identify it for copying and searching.
+\DeclareFontFamily{U}{shacyr}{}
+\DeclareFontShape{U}{shacyr}{m}{n}{<->wncyr10}{}
+\DeclareFontShape{U}{shacyr}{bx}{n}{<->wncyb10}{}
+\DeclareSymbolFont{shasymbols}{U}{shacyr}{m}{n}
+\SetSymbolFont{shasymbols}{bold}{U}{shacyr}{bx}{n}
+\DeclareMathSymbol{\Sha}{\mathord}{shasymbols}{"58}
+\ifdefined\pdfglyphtounicode
+  \input glyphtounicode.tex
+  \IfFileExists{glyphtounicode-cmr.tex}{\input glyphtounicode-cmr.tex}{}
+  \pdfglyphtounicode{tfm:wncyr10/X}{0428}
+  \pdfglyphtounicode{tfm:wncyb10/X}{0428}
+  \pdfinfoomitdate=1
+  \pdfgentounicode=1
+  \pdftrailerid{}
+  \pdfsuppressptexinfo=15
+\fi
+
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\Reg}{Reg}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rank}{rank}
+\pdfstringdefDisableCommands{%
+ \def\Sha{\unichar{1064}}\def\Q{ℚ}\def\Z{ℤ}\def\R{ℝ}\def\C{ℂ}}
+\setlist{itemsep=.23\baselineskip,topsep=.45\baselineskip,parsep=.12\baselineskip}
+\usepackage[figure]{hypcap}
+\title[Planar hot spots without boundary regularity]
+{\large Planar hot spots without boundary regularity}
+\author{Anonymous}
+\date{Revision 3, 28 December 2026}
+\makeatletter
+% Use the first page's extra top space for the author and date.
+\let\article@title\@settitle
+\renewcommand{\@settitle}{\global\topskip18pt\relax\article@title}
+\g@addto@macro\@maketitle{\vskip-10pt}
+\let\editiondate\@date
+\let\@date\@empty
+\renewcommand{\@setauthors}{%
+  \begingroup\centering
+  \large\authors\par
+  \ifx\editiondate\@empty\else\vskip 4pt\normalfont\normalsize\editiondate\par\fi
+  \endgroup}
+\makeatother
+
+\renewcommand{\thepart}{\Roman{part}}
+\clubpenalty=5000
+\widowpenalty=5000
+\displaywidowpenalty=5000
+% Bold run-in headings, including any inline mathematics.
+\makeatletter
+\renewcommand{\paragraph}{\@startsection{paragraph}{4}%
+  \z@{.5\baselineskip \@plus .25\baselineskip \@minus .15\baselineskip}%
+  {-.5em}{\normalfont\bfseries\boldmath}}
+\makeatother
+
+
+\newcommand{\F}{\mathbb F}
+\newcommand{\E}{\mathbb E}
+\newcommand{\vol}{\operatorname{covol}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\iso}{\simeq}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{\mbox{arXiv:#1}}}
+\newcommand{\loc}{\mathcal A}
+\newcommand{\rad}{\mathcal R}
+\newcommand{\hgt}{\operatorname{ht}}
+\newcommand{\fp}{\operatorname{FP}}
+\newcommand{\Dx}{D_4}
+\newcommand{\ind}{\operatorname{ind}}
+
+\newcommand{\D}{\mathbb D}
+\newcommand{\pd}{\partial}
+\newcommand{\pb}{\overline\partial}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cM}{\mathcal M}
+\newcommand{\curl}{\operatorname{curl}}
+\newcommand{\di}{\operatorname{div}}
+\newcommand{\wt}{\widetilde}
+\begin{document}
+\begin{abstract}
+We give a quantitative form of the simply connected planar hot spots
+theorem. On a domain of finite area, assume that the first positive
+variational Neumann value is attained. At every interior point, the
+gradient of each corresponding eigenfunction dominates a conformally
+weighted integral of its Dirichlet energy divided by a universal
+multiple of its \(L^2\) norm. In particular there are no interior
+critical points. The proof requires neither boundary regularity nor
+compact Neumann resolvent. We construct two comparison fields directly
+in the disk energy space. A weighted estimate controls the part of
+the fields with zero boundary values, and a plane wave converts the
+strict comparison into a gradient bound. This answers Question~2
+of Ba\~nuelos on boundary layers for the entire first eigenspace.
+\end{abstract}
+\maketitle
+
+\section{The interior gradient estimate}
+
+In the simply connected planar form of the hot spots conjecture,
+Burdzy \cite[Conjecture~1.2(ii)]{B} asks whether a second Neumann
+eigenfunction attains its maximum on the boundary. At a sufficiently
+irregular boundary a pointwise value may be undefined. We formulate
+the conclusion in the interior. On bounded domains a continuous
+extension then gives boundary attainment.
+
+Let \(\Omega\subset\R^2\) be a simply connected open domain with
+\(0<|\Omega|<\infty\). Set
+\begin{equation}\label{eq:gap}
+ \mu=\inf\left\{
+ \frac{\int_\Omega|\nabla v|^2}{\int_\Omega |v|^2}:
+ 0\ne v\in H^1(\Omega;\R),\ \int_\Omega v=0\right\}.
+\end{equation}
+Assume the infimum is attained, and let \(u\) be any minimizer.
+If \(\mu=0\), the minimizer is constant by connectedness, contrary
+to its normalization as a nonzero mean-zero function. For any \(v\in
+H^1(\Omega;\R)\), set \(v_0=v-|\Omega|^{-1}\int_\Omega v\).
+The function
+\(\|\nabla(u+tv_0)\|_2^2-\mu\|u+tv_0\|_2^2\)
+is nonnegative for real \(t\) and vanishes at zero. Its linear
+coefficient must vanish. This gives
+\begin{equation}\label{eq:weak}
+ \int_\Omega \nabla u\cdot\nabla v=\mu\int_\Omega uv
+ \qquad(v\in H^1(\Omega;\R)).
+\end{equation}
+Interior regularity for \(-\Delta u=\mu u\) gives a smooth
+representative, which we use throughout. For \(p\in\Omega\) choose a
+conformal bijection \(h_p:\Omega\to\D=\{z\in\C:|z|<1\}\) with \(h_p(p)=0\).
+The modulus \(|h_p|\) is independent of the choice.
+
+\begin{theorem}\label{th:main}
+For every \(p\in\Omega\),
+\begin{equation}\label{eq:main}
+ \boxed{\displaystyle
+ |\nabla u(p)|\ \ge\
+ \frac{\int_\Omega(1-|h_p(x)|^2)^2|\nabla u(x)|^2\,\dd x}
+      {1000\,\norm{u}_{L^2(\Omega)}} .}
+\end{equation}
+In particular \(\nabla u(p)\ne0\) at every interior point.
+\end{theorem}
+
+The numerator is positive because its weight is positive throughout
+\(\Omega\) and \(u\) has positive Dirichlet energy. The estimate is
+homogeneous in \(u\) and respects Euclidean rescaling. We make no
+claim that its numerical constant is sharp.
+
+\begin{corollary}\label{cor:hot}
+Every nonzero real eigenfunction at \(\mu\) has neither an interior
+local extremum nor an interior saddle point. The real eigenspace has
+dimension at most two. For every \(\epsilon>0\), with
+\(\Omega_\epsilon=\{x\in\Omega:\operatorname{dist}(x,\partial\Omega)<\epsilon\}\),
+\[
+ \sup_{\Omega_\epsilon}u=\sup_\Omega u,\qquad
+ \inf_{\Omega_\epsilon}u=\inf_\Omega u.
+\]
+If \(\Omega\) is bounded and \(u\) extends continuously to
+\(\overline\Omega\), all maximizers and minimizers lie on \(\partial\Omega\).
+\end{corollary}
+\begin{proof}
+For fixed \(p\), evaluation of the gradient injects the eigenspace
+into \(\R^2\) by \cref{th:main}. The complement of \(\Omega_\epsilon\)
+in \(\Omega\) is closed in the plane and bounded, since an unbounded
+sequence there would give infinitely many disjoint disks of radius
+\(\epsilon/2\) in \(\Omega\). An extremal value missed by a boundary
+layer, even as a limit, would therefore be attained on a compact
+interior set. Apply the same argument to \(-u\).
+\end{proof}
+
+\begin{corollary}[Ba\~nuelos, Question 2]\label{cor:ba}
+Let \(\Omega\) be any simply connected planar domain of finite area
+with compact embedding \(H^1(\Omega)\hookrightarrow L^2(\Omega)\).
+For every nonzero real eigenfunction at the first positive Neumann
+eigenvalue, the two identities
+\[
+ \sup_\Omega u=\lim_{\epsilon\downarrow0}\sup_{\Omega_\epsilon}u,
+ \qquad
+ \inf_\Omega u=\lim_{\epsilon\downarrow0}\inf_{\Omega_\epsilon}u
+\]
+hold in the extended real line. This answers \cite[\S6, Question~2,
+p.~31]{Ba} affirmatively, including unbounded domains and repeated
+eigenvalues.
+\end{corollary}
+\begin{proof}
+Normalize a minimizing sequence in \eqref{eq:gap} to have \(L^2\)
+norm one. A weakly convergent subsequence in \(H^1\) converges
+strongly in \(L^2\) by compactness. Its limit has mean zero, norm
+one and minimal energy by weak lower semicontinuity. Thus
+\cref{cor:hot} applies to the entire first positive eigenspace.
+\end{proof}
+
+The distinction between one eigenfunction and every eigenfunction
+is essential in the question. Under a smooth-domain input,
+\cite[Proposition~6.1]{Ba} gives the conclusion for at least one
+member of the eigenspace. The construction below starts from a
+prescribed \(u\) and keeps the original domain fixed.
+
+
+\subsection{Provenance of the question and method}\label{sec:prior}
+Burdzy's 2004 paper \cite{B} states Conjecture~1.2(ii) in a
+discussion of bounded, piecewise smooth domains. Its one-hole example
+also shows why topology matters. The smooth, bounded, simply connected
+case including multiple eigenvalues appears in \cite{O}. The corresponding
+Lean statement \cite{OL} requires smooth boundary, boundedness, and
+regularity on the closure. We do not invoke that result in the proof.
+
+In October 2026 Burdzy \cite{Br} and Ba\~nuelos \cite{Ba} used
+smooth-domain input to treat rough domains with compact embedding
+and a simple first positive eigenvalue. Ba\~nuelos formulated the
+question addressed in \cref{cor:ba} on 23 October 2026.
+The later Lipschitz theorem \cite{BL} covers all eigenfunctions in
+that class. Li \cite[Theorem~1.1]{Li} obtained nonvanishing of the
+interior gradient for bounded simply connected planar H\"older domains,
+with no simplicity hypothesis.
+
+Deng, Jiang, Yang and Zou \cite{DJYZ} proved a Lipschitz-domain
+theorem in space forms. The nonpositive-curvature preprint of Deng,
+Jiang and Yang \cite{DJY}, submitted 13 December 2026, is the closest
+source for the proof below. We use its divergence--curl formulation,
+the pair of multipliers in its equations (3.4)--(3.5), and the
+singular weight from its proof of Theorem~3.1. Its Section~4 uses
+scaled disks and compactness for zero-boundary corrections. In our
+setting there may be no exponent \(r>1\) with
+\(\lvert\Phi'\rvert^2\in L^r(\D)\). We solve directly on the punctured
+disk and obtain the necessary integrability from a radial estimate.
+The plane-wave argument in \cref{sec:bound} then quantifies the result.
+
+The proposed contributions are the finite-area theorem under attainment
+of the variational infimum, the affirmative answer to Question~2 in
+that generality, and the quantitative estimate \eqref{eq:main}.
+A search of the literature available on 28 December 2026 found
+no earlier statement with this full scope. This comparison establishes
+the provenance of the inputs. It does not establish first publication
+of the present manuscript.
+
+\paragraph{From heat flow to the comparison.}
+The reflection argument in \cite[\S3]{CH} tests a vector of heat
+derivatives after a transformation preserving the wall conditions.
+Here the first nonconstant heat mode is \(e^{-\mu t}u\). We rotate
+its spatial gradient and preserve its weak boundary condition under
+two simultaneous tests. The comparison is with the bottom of a
+divergence--curl energy. No lattice symmetry is needed on \(\Omega\).
+The new analytic issue is that the gradient in disk coordinates may
+fail to belong to unweighted \(L^2\). Only one part of it will need
+that integrability.
+
+\section{A field inequality on the original domain}\label{sec:field}
+
+\subsection{The two spectral bounds}
+Put \(\ell=\sqrt{|\Omega|/\pi}\). We use the elementary estimates
+\begin{equation}\label{eq:spec}
+  \mu\ell^2\le \frac{112}{33}<4,\qquad
+  4\norm{v}_2^2\le \ell^2\norm{\nabla v}_2^2
+  \quad(v\in H^1_0(\Omega)).
+\end{equation}
+For the second, layer cake, Minkowski's inequality, the planar
+isoperimetric inequality and coarea give, for compactly supported
+smooth \(v\),
+\[
+ \norm{v}_2\le\int_0^\infty |\{|v|>t\}|^{1/2}\,\dd t
+ \le (2\sqrt\pi)^{-1}\norm{\nabla v}_1
+ \le (\ell/2)\norm{\nabla v}_2.
+\]
+Use density to conclude.
+
+For the first, define \(g(t)=t-t^3/3\) for \(0\le t\le1\) and
+\(g(t)=2/3\) for \(t\ge1\). Choose \(a\in\R^2\) so that the two
+coordinates of
+\[
+ f_a(x)=g(|x-a|/\ell)\frac{x-a}{|x-a|},\qquad f_a(a)=0,
+\]
+have mean zero. Indeed, with \(G(r)=\int_0^r g(t/\ell)\,\dd t\),
+minimize \(\int_\Omega(G(|x-a|)-G(|x|))\,\dd x\).
+The difference is bounded by \(2|a|/3\). Dividing by \(|a|\) and
+using dominated convergence at infinity gives limit \(2|\Omega|/3\).
+Differentiation at a minimizer gives the required centering. Both
+coordinates belong to \(H^1\) since they and their gradients are bounded.
+
+The sum of the squared gradients is \(\ell^{-2}k(|x-a|/\ell)\), with
+\[
+ k(t)=g'(t)^2+g(t)^2/t^2
+ =\begin{cases}2-\frac83 t^2+\frac{10}9t^4,&0\le t\le1,\\
+ 4/(9t^2),&t>1.\end{cases}
+\]
+Use the continuous value at zero. Since \(k\) decreases and \(g^2\)
+is nondecreasing, replacing \(\Omega\) by the disk of radius \(\ell\)
+about \(a\) increases the numerator and decreases the denominator
+of the summed Rayleigh quotient, in the weak sense. Hence
+\[
+ \mu\ell^2\le
+ \frac{\int_0^1 2t k(t)\,\dd t}{\int_0^1 2t g(t)^2\,\dd t}
+ =\frac{28/27}{11/36}=\frac{112}{33}.
+\]
+
+\subsection{Weak tangential boundary condition}
+Let \(J(x_1,x_2)=(-x_2,x_1)\) and
+\(\curl Y=\pd_1Y_2-\pd_2Y_1\).
+Call a real two-component field \(Y\) admissible if
+\(Y,\di Y,\curl Y\) are square integrable, with derivatives in the
+sense of distributions, and
+\begin{equation}\label{eq:tan}
+ \int_\Omega (\curl Y)v+Y\cdot J\nabla v=0
+ \qquad(v\in H^1(\Omega;\R)).
+\end{equation}
+This definition only uses integrals in the open domain.
+
+\begin{lemma}\label{lem:field}
+Every admissible field satisfies
+\[
+ \norm{\di Y}_2^2+\norm{\curl Y}_2^2\ge\mu\norm{Y}_2^2.
+\]
+The field \(W=J\nabla u\) is admissible and gives equality.
+\end{lemma}
+\begin{proof}
+Solve \(\Delta f=\di Y\) with \(f\in H^1_0(\Omega)\) by
+\eqref{eq:spec} and the variational method. The field \(\nabla f\)
+satisfies \eqref{eq:tan} by compactly supported approximation.
+The remainder \(R=Y-\nabla f\) has zero divergence, so
+\(R=J\nabla v\) with \(v\in H^1_{\rm loc}(\Omega)\). Indeed \(-JR\)
+is curl free. Here are details of that last step for a possibly rough domain.
+On an interior ball, convolve \(-JR\) with a mollifier of radius
+smaller than the gap to a slightly larger interior ball.
+The resulting smooth curl-free fields have primitives on the smaller
+ball. Normalize each primitive there to have zero mean. Their gradients
+converge in \(L^2\), so the ball Poincar\'e inequality makes the
+primitives Cauchy in \(H^1\). Cover the domain by such balls.
+Two limit primitives differ by a constant on their convex intersection,
+and on a triple intersection the constants add. Starting at a base
+ball, adjust the constants along a chain covering a path. A finite
+subdivision of a path homotopy into small cells, each mapped into
+one ball, shows that the total adjustment is unchanged. Contributions
+on shared edges cancel. Simple connectivity now gives one primitive
+on the whole domain.
+
+
+To see \(v\in H^1(\Omega)\), truncate at levels \(\pm k\).
+Each truncation has finite \(H^1\) norm, and after subtracting its
+mean its \(L^2\) norm is at most \(\norm R_2/\sqrt\mu\) by
+\eqref{eq:gap}. The means stay bounded by restricting to a fixed
+interior disk, where the uncentered truncations are bounded in
+\(L^2\). Fatou's lemma proves the assertion. Subtract a constant
+so that \(\int_\Omega v=0\).
+
+We have \(\nabla f\perp R\) by zero divergence and density. Testing
+the equation for \(f\) by \(f\), and \eqref{eq:tan} for \(R\) by \(v\),
+gives
+\[
+ \norm{\nabla f}_2^2\le\norm{\di Y}_2\norm f_2,\qquad
+ \norm R_2^2\le\norm{\curl Y}_2\norm v_2 .
+\]
+Apply \eqref{eq:spec} and \eqref{eq:gap}, respectively, and add the
+squared bounds. Finally \(W\) has divergence zero and curl \(-\mu u\).
+Equation \eqref{eq:weak} is precisely \eqref{eq:tan} for \(W\) and
+gives equality by testing with \(u\).
+\end{proof}
+
+\section{Conformal coordinates and boundary tests}\label{sec:disk}
+Identify planar fields with complex functions in the fixed Euclidean
+frame. Fix \(p\) and write \(h=h_p,\ \Phi=h^{-1}\). On the disk set
+\[
+ \pd=\tfrac12(\pd_x-i\pd_y),\quad
+ \pb=\tfrac12(\pd_x+i\pd_y),\quad
+ d=1-|z|^2,\qquad m=\tfrac\mu4|\Phi'|^2,\qquad \sigma=\tfrac{28}{33}.
+\]
+The area formula and the submean inequality for the squared modulus
+of the derivative of \(\Phi\) composed with a disk automorphism give
+\begin{equation}\label{eq:cap}
+ \int_\D m=\mu|\Omega|/4\le\pi\sigma,\qquad d^2m\le\sigma .
+\end{equation}
+Indeed an automorphism sending \(0\) to \(z\) has derivative of
+modulus \(d(z)\) at zero. Apply the inequality on concentric subdisks
+and pass to radius one.
+
+For a disk function \(X\) write
+\[
+ \cT(X)=\int_\D|\pd X|^2,\qquad
+ \cM(X)=\int_\D m|X|^2 .
+\]
+For a pair we sum these quantities over both components. Call \(X\)
+of finite energy when both are finite. For \(X=Y\circ\Phi\) the
+chain rule and \(2\pd Y=\di Y+i\curl Y\) in physical coordinates give
+\begin{equation}\label{eq:ident}
+ 4\cT(X)=\norm{\di Y}_2^2+\norm{\curl Y}_2^2,\qquad
+ 4\cM(X)=\mu\norm Y_2^2 .
+\end{equation}
+The identities apply in either direction by local change of variables
+in distributions. In particular the function \(F=W\circ\Phi\) satisfies
+\begin{equation}\label{eq:base}
+ -\pb\pd F=mF,\qquad
+ \cT(F)=\cM(F)=N^2,\qquad N=\tfrac\mu2\norm u_2>0 .
+\end{equation}
+Here the differential equation follows by differentiating the
+interior equation for \(u\) and using conformal invariance of the
+planar Laplacian up to the factor \(|\Phi'|^2\).
+
+\begin{lemma}\label{lem:boundary}
+Suppose \(\beta\in C^\infty(\overline\D;\C)\) is real on the circle
+and antiholomorphic near the circle. If
+\(X-\beta F\in H^1_0(\D;\C)\), then \(X\) has finite energy and
+\(\cM(X)\le\cT(X)\).
+\end{lemma}
+\begin{proof}
+A zero-boundary disk correction pulls back by \(h\) to
+\(H^1_0(\Omega;\C)\). This follows first for compactly supported
+smooth functions and then by Dirichlet invariance and \eqref{eq:spec}.
+The corresponding field satisfies \eqref{eq:tan} by density.
+For \(\beta F\), the mass is finite and the only term of its
+\(\pd\)-derivative involving undifferentiated \(F\) is
+\((\pd\beta)F\), supported on a compact subdisk. Thus
+\((\beta\circ h)W\) has square-integrable divergence and curl by
+\eqref{eq:ident}.
+
+Write \(a+ib=\beta\circ h\). Both parts are bounded with square-integrable
+gradients. For bounded \(v\in H^1(\Omega;\R)\) one has
+\(av\in H^1(\Omega)\) and \(bv\in H^1_0(\Omega)\).
+For the latter assertion, cut off \(\Im\beta\) in a disk collar of
+width \(\eta\). The discarded function is \(O(\eta)\) there and the
+cutoff has gradient \(O(1/\eta)\). This gives uniformly bounded,
+compactly supported approximants converging uniformly and in Dirichlet
+norm after composition with \(h\). Their products with \(v\) converge
+in \(H^1\).
+
+The field is \(aW+bJW\). By the product rule its left side in
+\eqref{eq:tan} is the sum of the left side for \(W\) tested by \(av\)
+and \(\int_\Omega (\di W)bv+W\cdot\nabla(bv)\). Both vanish.
+The products of first derivatives and fields are integrable by
+Cauchy--Schwarz. Truncation of the test extends the result to all
+\(H^1\) tests. Now use \cref{lem:field} and \eqref{eq:ident}.
+\end{proof}
+
+\section{Two comparison fields at finite energy}\label{sec:two}
+
+The next lemma uses the splitting and multipliers of
+\cite[\S3]{DJY}. We work on the full open disk. The main point is
+to obtain a zero-boundary correction directly from one weighted
+derivative, without a trace assumption on the original function.
+
+Let \(\gamma_1=\Re z,\ \gamma_2=\Im z\). Fix smooth \(\beta_i\)
+equal near the circle to
+\[
+ \beta_1=\tfrac12(1/\bar z+\bar z),\qquad
+ \beta_2=\tfrac1{2i}(1/\bar z-\bar z).
+\]
+Use a smooth cutoff vanishing near zero in these formulas. Then
+\(\beta_i=\gamma_i\) on the circle.
+
+\begin{lemma}\label{lem:two}
+Let \(m>0\) be smooth on the open disk with \(d^2m\le\sigma<1\).
+Let \(U\) be smooth in the open disk, of finite energy, and satisfy
+\[
+ -\pb\pd U=mU,\qquad U(0)=0.
+\]
+There is a pair \(X=(X_1,X_2)\) of finite energy with
+\(X_i-\beta_i U\in H^1_0(\D;\C)\), and a number \(B\ge0\) such that
+\begin{align}
+ \cM(X)&=\cM(U)+B,&
+ \cT(X)&\le\cT(U)+\sigma B,\label{eq:two}\\
+ \int_\D d^2m|U|^2&\le4B. \label{eq:four}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+\emph{A single weighted derivative.}
+On \(\D^*=\D\setminus\{0\}\) put
+\(w=d^2/|z|^2=e^{-\varphi}\). We first construct a function \(A\) with
+\begin{equation}\label{eq:adj}
+ \pd A=-mU,\qquad
+ \int_\D w|A|^2\le\tfrac12\int_\D w d^2m^2|U|^2 .
+\end{equation}
+The right side is finite since \(U=O(|z|)\) at zero, and
+\(d^2m\le\sigma\) controls the integrand by a constant times
+\(m|U|^2\) near the circle.
+
+For clarity, use the inner product conjugate-linear in its first slot.
+For compact tests \(f,v\) in the punctured disk,
+\[
+ \int w\,\overline{\pd f}\,v
+ =-\int\overline f\,\pb(wv)
+ =\int w\,\overline f\,(-\pb v+(\pb\varphi)v).
+\]
+Indeed \(\pb\varphi=2z/d+1/\bar z\). The second summand has
+zero \(\pd\)-derivative off the puncture, while the first gives
+\(2/d+2|z|^2/d^2=2/d^2\). Consequently \(L=\pd\) and its formal
+adjoint \(L^*=-\pb+\pb\varphi\) on these tests satisfy
+\[
+ \norm{L^*v}_w^2=\norm{Lv}_w^2+\int_\D 2d^{-2}|v|^2w .
+\]
+For \(f=-dmU\), Cauchy--Schwarz gives
+\[
+ |\langle -mU,v\rangle_w|=|\langle f,v/d\rangle_w|
+ \le \norm f_w\norm{L^*v}_w/\sqrt2 .
+\]
+Hence \(L^*v\mapsto\langle -mU,v\rangle_w\) is well defined and
+bounded. Riesz representation on the
+closure of this range gives \(A\) with the indicated bound and
+\(\langle A,L^*v\rangle_w=\langle -mU,v\rangle_w\).
+Taking \(v=\psi/w\) for any compact smooth test \(\psi\) in \(\D^*\)
+gives the ordinary distributional equation since
+\(wL^*(\psi/w)=-\pb\psi\). To remove the puncture, cut off a test on
+\(\{|z|<\eta\}\), with the cutoff changing on
+\(\eta<|z|<2\eta\). A fixed smooth radial profile at scale
+\(\eta\) has gradient bounded by \(C/\eta\) there, so its gradient
+has uniformly bounded \(L^2\) norm. Since \(w\) is bounded below
+near zero, the ordinary \(L^2\) norm of \(A\) on this annulus
+tends to zero. Cauchy--Schwarz controls the cutoff error. The other
+terms converge by dominated convergence. Applying \(\pb\) gives
+\(\Delta A=-4\pb(mU)\) on the whole disk, hence \(A\) is smooth
+by interior regularity. If \(A(0)\ne0\), the weighted integral
+would dominate a positive multiple of \(\int_0^\eta\dd r/r\).
+
+\emph{Separating the antiholomorphic part.}
+As \(\pd(\pb U-A)=0\), take the antiholomorphic primitive \(H\)
+with \(\pb H=\pb U-A\) and \(H(0)=0\). Write
+\begin{equation}\label{eq:pq}
+ S=U-H=zP,\qquad H=\bar z Q,\qquad U=zP+\bar zQ .
+\end{equation}
+Here \(Q\) is antiholomorphic. Since \(S(0)=\pb S(0)=0\),
+\(S=z\pd S(0)+O(|z|^2)\), with first derivatives of the remainder
+\(O(|z|)\). Thus \(P\) extends across zero with bounded weak first
+derivatives near zero. We have \(\pd S=\pd U\), \(\pb S=A\),
+so \(d\nabla S\in L^2\).
+
+We claim that \(S\) belongs to unweighted \(L^2(\D)\). On each
+ray and for \(1/2<R<1\), integration of
+\(((1-r)|S|^2)'\) gives
+\[
+ \int_{1/2}^R |S|^2\,\dd r
+ \le \tfrac12|S(\tfrac12 e^{i\theta})|^2+
+ \tfrac12\int_{1/2}^R |S|^2\,\dd r+
+ 2\int_{1/2}^R (1-r)^2|\pd_r S|^2\,\dd r .
+\]
+Integrate in angle and let \(R\uparrow1\). This proves the claim,
+since \(r\ge1/2\) on the annulus. It follows that
+\begin{equation}\label{eq:reg}
+ P,\ \pd P,\ d\nabla P\in L^2(\D),\qquad dP\in H^1_0(\D).
+\end{equation}
+For \(\pd P\) use \(z\pd P=\pd U-P\) away from zero. For the
+last assertion, multiply \(P\) by cutoffs \(\chi_\eta\) vanishing
+within distance \(\eta\) of the circle and equal to one beyond
+\(2\eta\), with \(|\nabla\chi_\eta|\le C/\eta\).
+Then \(\chi_\eta P\to P\) in the norm
+\(\norm P_2+\norm{d\nabla P}_2\), since \(d|\nabla\chi_\eta|\)
+is bounded and the collar has vanishing \(L^2\) mass of \(P\).
+In particular \(\chi_\eta dP\to dP\) in \(H^1\).
+
+\emph{Admissible extensions.}
+Define
+\[
+ U_+=z^2P+Q,\quad U_-=P+\bar z^2Q,\qquad
+ X_1=(U_++U_-)/2,\quad X_2=(U_+-U_-)/(2i).
+\]
+Near the circle the exact differences are
+\begin{equation}\label{eq:extension}
+ U_+-U/\bar z=-d(z/\bar z)P,\qquad
+ U_--\bar zU=dP .
+\end{equation}
+By \eqref{eq:reg}, the differences \(X_i-\beta_i U\) are in
+\(H^1_0\). On compact subdisks all the required first derivatives
+are locally square integrable. The mass terms are finite by
+\eqref{eq:extension} and \(md^2\le\sigma\), while
+\(\pd U_+=2zP+z^2\pd P,\ \pd U_-=\pd P\) give finite derivative
+terms. This step does not require \(H\) or \(U\) in unweighted
+\(L^2\) near the boundary.
+
+\emph{The two energy identities.}
+Expansion gives
+\[
+ |U_+|^2+|U_-|^2-2|U|^2=d^2(|P|^2+|Q|^2).
+\]
+Thus \(B=\tfrac12\int_\D d^2m(|P|^2+|Q|^2)\) is finite and gives
+the mass identity. The bound
+\(|U|^2\le2|z|^2(|P|^2+|Q|^2)\) proves \eqref{eq:four}.
+
+For the derivative terms we show
+\begin{equation}\label{eq:der}
+ \cT(U_+)+\cT(U_-)-2\cT(U)
+  =\int_\D d^2|\pb P|^2=\int_\D w|A|^2 .
+\end{equation}
+The left integrand is
+\[
+ d^2|\pd P|^2-4d\Re(z\pd P\,\overline P)
+        +(4|z|^2-2)|P|^2 .
+\]
+Its integral is continuous for the weighted norm used in
+\eqref{eq:reg}, as is \(\int d^2|\pb P|^2\). It suffices by those
+cutoffs and interior approximation to check the first equality for
+compactly supported smooth \(P\). In that case
+\(\int|\pd(z^jP)|^2=\int|\pb(z^jP)|^2\) by integration by parts.
+Take the combination with coefficients \(1,-2,1\) for \(j=0,1,2\).
+The right side becomes \(\int(1-|z|^2)^2|\pb P|^2\), as asserted.
+Finally \(z\pb P=A\).
+
+One can also pass to the limit using a single integrable majorant.
+Write \(t=\pd P,\ v=\pb P\). After subtracting \(d^2|v|^2\), the
+absolute value of the displayed integrand is at most
+\[
+  4\bigl(|P|^2+d^2(|t|^2+|v|^2)\bigr)
+\]
+by \(4d|t||P|\le 2d^2|t|^2+2|P|^2\).
+The identity for \(\chi_\eta P\) follows from smooth approximation
+in \(H^1\) on an interior subdisk. For these cutoffs the same
+majorant works up to a fixed factor, by the product rule and
+\(d|\nabla\chi_\eta|\le C\). Dominated convergence now gives
+\eqref{eq:der}, without separate unweighted bounds for
+\(\pb(z^jP)\) near the circle.
+By \eqref{eq:adj},
+\[
+ \cT(X)-\cT(U)\le\tfrac14\int_\D w d^2 m^2 |U|^2
+ \le \tfrac{\sigma}{2}\int_\D d^2m(|P|^2+|Q|^2)=\sigma B.
+\]
+This completes the proof.
+\end{proof}
+
+\section{The gradient bound}\label{sec:bound}
+
+First consider the qualitative conclusion. If \(F(0)=0\), apply
+\cref{lem:two} to \(F\). Each \(X_i\) satisfies \cref{lem:boundary},
+so
+\[
+ N^2+B=\cM(X)\le\cT(X)\le N^2+\sigma B .
+\]
+This forces \(B=0\), contradicting \eqref{eq:four} since \(F\)
+is nonzero. We next quantify the same contradiction.
+
+\begin{proof}[Proof of \cref{th:main}]
+Write \(c=F(0)\), so that \(|c|=|\nabla u(p)|\). Subtract the
+plane wave with the same value at the center,
+\[
+ V(z)=\exp\big(i\sqrt\mu\,\Re(\Phi(z)-p)\big),\qquad U=F-cV .
+\]
+Then \(U(0)=0\), \(-\pb\pd U=mU\), and
+\[
+ |V|=1,\quad |\pd V|^2=m,\qquad
+ \cT(V)=\cM(V)=\int_\D m\le\pi\sigma<25/9 .
+\]
+The last inequality uses \(\pi<22/7\).
+Put \(s=5|c|/3\). Apply \cref{lem:two} to \(U\), and restore the
+boundary tests for \(F\) by defining
+\[
+ Z_i=c\gamma_i V,\qquad Y_i=X_i+Z_i,\quad i=1,2.
+\]
+Indeed \(Y_i-\beta_i F=(X_i-\beta_i U)+c(\gamma_i-\beta_i)V\).
+The second term is in \(H^1_0\) since \(V\) is bounded, belongs to
+\(H^1(\D)\) by \(\int_\D|\Phi'|^2<\infty\), and
+\(\gamma_i-\beta_i\) is smooth and vanishes on the circle. The
+collar cutoff in \cref{lem:boundary} applies. Thus
+\(\cM(Y)\le\cT(Y)\).
+
+Use the notation \(M_L=\sqrt{\cM(L)}\) and \(T_L=\sqrt{\cT(L)}\)
+for a function or pair. Since \(\sum\gamma_i^2=|z|^2\) and
+\(\sum|\pd\gamma_i|^2=1/2\), the triangle inequality gives
+\[
+ M_Z\le s,\qquad
+ T_Z\le |c|\big(\sqrt{\pi/2}+T_V\big)\le2s .
+\]
+Thus \(M_X\le T_X+3s\). Moreover
+\(|M_U-N|,|T_U-N|\le s\). For \(b\ge0\), the map
+\(x\mapsto\sqrt{x^2+b}\) is \(1\)-Lipschitz on \([0,\infty)\).
+Consequently \eqref{eq:two} implies
+\begin{equation}\label{eq:comp}
+ \sqrt{N^2+B}\le M_X+s\le T_X+4s
+ \le\sqrt{N^2+\sigma B}+5s .
+\end{equation}
+Subtract the smaller radical and multiply by their sum. As
+\(1-\sigma=5/33\), we obtain
+\begin{equation}\label{eq:B}
+ B\le66s\sqrt{N^2+B}\le66sN+33sB/N .
+\end{equation}
+Set \(D=\int_\D d^2m|F|^2\), so \(0<D\le N^2\). By
+\eqref{eq:four} and the triangle inequality,
+\begin{equation}\label{eq:D}
+ \sqrt D\le 2\sqrt B+s .
+\end{equation}
+We claim \(D\le300sN\). Otherwise \(300s<D/N\le\sqrt D\le N\).
+Then \eqref{eq:B} gives \(B<22D/89\), whereas \eqref{eq:D} gives
+\(B>(299/600)^2D\). This is impossible since
+\(299^2\cdot89>22\cdot600^2\).
+
+Changing variables back and using \eqref{eq:base} yields
+\[
+ \frac{\mu}{4}\int_\Omega(1-|h_p|^2)^2|\nabla u|^2
+  =D\le300\cdot\frac53|\nabla u(p)|\cdot\frac{\mu}{2}\norm u_2 .
+\]
+This is \eqref{eq:main}.
+\end{proof}
+
+\begin{corollary}\label{cor:compact}
+Let \(K\) be a nonempty compact subset of \(\Omega\) and put
+\(q_K=\max_{x,p\in K}|h_p(x)|\). Then \(q_K<1\) and
+\[
+ \min_{p\in K}|\nabla u(p)|
+ \ge\frac{(1-q_K^2)^2}{1000\norm u_2}
+      \int_K|\nabla u|^2 .
+\]
+\end{corollary}
+\begin{proof}
+For a fixed Riemann map \(h\) onto the disk, the modulus in
+question is
+\(\abs{(h(x)-h(p))/(1-\overline{h(p)}h(x))}\).
+This is continuous and strictly less than one on \(K\times K\).
+Restrict the integral in \eqref{eq:main} to \(K\).
+\end{proof}
+
+\section{Hot spots for the heat equation}\label{sec:heat}
+
+The same estimate excludes late-time critical points on any fixed
+compact subset for initial data with a nonzero first mode. Even if
+other spectral values accumulate at \(\mu\), an additional spectral
+gap above \(\mu\) is unnecessary.
+
+\begin{corollary}\label{cor:flow}
+Let \(L\) be the nonnegative Neumann Laplacian on \(\Omega\), defined
+by its \(H^1\) energy form, and let \(f\in L^2(\Omega;\R)\).
+Suppose its orthogonal projection \(u\) onto \(\ker(L-\mu)\) is nonzero.
+Write \(v_t=e^{-tL}f\). For each nonempty compact \(K\subset\Omega\),
+\[
+ \lim_{t\to\infty} e^{\mu t}\min_{p\in K}|\nabla v_t(p)|
+       =\min_{p\in K}|\nabla u(p)|>0 .
+\]
+For every \(\epsilon>0\), all interior critical points of \(v_t\)
+lie in \(\Omega_\epsilon\) once \(t\) is sufficiently large.
+\end{corollary}
+\begin{proof}
+Subtract the constant mean \(f_\Omega\). The spectral measure of
+\(f-f_\Omega\) is supported in \([\mu,\infty)\).
+The multiplier \(e^{-t(\lambda-\mu)}\) converges there to the
+indicator of \(\{\mu\}\). For \(x=\lambda-\mu\ge0\) and \(t\ge1\) we have
+\[
+ (1+\lambda^2)e^{-tx}
+ \le(1+2\mu^2+2x^2)e^{-x}\le5+2\mu^2 ,
+\]
+since \(x^2\le2e^x\). After deleting the atom at \(\mu\), this
+multiplier tends to zero pointwise almost everywhere. Its square
+has a constant majorant integrable for the finite spectral measure.
+The spectral theorem and dominated convergence therefore give
+\[
+ e^{\mu t}(v_t-f_\Omega)\longrightarrow u
+ \quad\text{in the graph norm of }L^2 ,
+\]
+where \(L^2\) here denotes the square of the operator. Interior
+elliptic estimates applied twice give convergence in \(H^4\) on
+compact subdisks of \(\Omega\). In dimension two this implies
+\(C^1\) convergence locally. Use \cref{th:main} and compactness of
+\(K\). For the last assertion take \(K=\Omega\setminus\Omega_\epsilon\)
+if it is nonempty, as in \cref{cor:hot}.
+\end{proof}
+
+
+\section{Construction in Lean}\label{sec:lean}
+
+We describe the formal counterpart of the proof. The file
+\texttt{PlanarHotSpotsV3.lean} uses Lean 4.19.0 and mathlib v4.19.0.
+The proof of \cref{th:main} in that file remains conditional. Here
+and below we omit the namespace \texttt{HotSpots}.
+
+\subsection{The two spectral estimates}
+
+The variational input \texttt{Physical.Minimizer} consists of a
+pair \((f,G)\) in the weak gradient graph, with \(f\ne 0\),
+\(\int_\Omega f=0\), and
+\[
+ \frac{\norm G_2^2}{\norm f_2^2}\le
+ \frac{\norm H_2^2}{\norm v_2^2}
+\]
+for every graph pair \((v,H)\) with \(v\ne0\) and \(\int_\Omega v=0\).
+The full graph is defined by testing weak derivatives against
+compactly supported vector fields. The zero-boundary graph is the
+closure of the linear span of scalar test pairs. Lean constructs
+the constant function \(1\) in \(L^2\) and identifies its inner
+product with integration.
+
+Assume \(u\in C^2(\Omega)\) and \(u=f\) almost everywhere. For
+a constant vector \(a\) and a smooth compactly supported real test \(g\),
+testing the graph against \(ga\) and integrating by parts gives
+\[
+ \int_\Omega g\langle a,G\rangle
+ =-\int_\Omega u\,D_ag=\int_\Omega g\,D_au .
+\]
+The fundamental lemma of the calculus of variations in each coordinate
+yields \(|G|=\norm{Du}\) almost everywhere. If the Rayleigh quotient
+vanished, continuity would give \(Du=0\) everywhere. Connectedness
+and zero mean would force \(f=0\). The quotient is therefore positive.
+First variation gives \eqref{eq:weak}, and two integrations by parts
+give \(\Delta u=-\mu u\) pointwise. These deductions are used by
+\texttt{Physical.Attained.mode}.
+
+The proof of the area estimate uses the two coordinates of \(f_a\)
+from \cref{sec:field}. In particular, the center can be selected
+without a first-moment assumption. With \(s=|x-a|^2/\ell^2\) set
+\[
+ L(s)=
+ \begin{cases}
+  s-s^2/6 & 0\le s\le 1,\\
+  (4/3)\sqrt{s}-1/2 & 1<s .
+ \end{cases}
+\]
+The derivative in \(a\) of \((\ell/2)L(s)\) is \(-f_a(x)\).
+Subtracting the integrand at \(a=0\) gives an integrable difference.
+The centered tests and disk comparison give
+\(\mu|\Omega|\le112\pi/33\). This bound and the change of variables
+for the chart give \(d^2m\le 28/33\).
+
+For the zero-boundary graph the formal argument uses only the
+weaker estimate \(\mu\norm v_2^2\le\norm{\nabla v}_2^2\).
+Here is the proof implemented in
+\texttt{Flux.Plane.dirichlet\_from\_gap}.
+Suppose \(\norm{\nabla v}_2^2<t\norm v_2^2\) for some \(0<t<\mu\).
+Write \(E_t(b)=\norm{\nabla b}_2^2-t\norm b_2^2\).
+For either \(q=\cos(\sqrt t\,x_1)\) or \(q=\sin(\sqrt t\,x_1)\),
+integration by parts and passage to the closure give
+\(\langle\nabla v,\nabla q\rangle=t\langle v,q\rangle\).
+Since \(E_t(v)<0\), the mean of \(v\) cannot vanish. Choose \(b\in\R\)
+so that \(q-bv\) has mean zero. Then
+\[
+  0\le(\mu-t)\norm{q-bv}_2^2\le E_t(q-bv)=E_t(q)+b^2E_t(v).
+\]
+Thus \(E_t(q)\ge0\), and equality forces \(b=0\) and \(q=0\)
+in \(L^2\). The two shifted energies sum to zero, but the squares
+of the two waves sum to one. This is impossible on a set of positive
+area. This argument avoids formal dependencies on coarea and
+isoperimetry.
+
+\subsection{An explicit primitive}
+
+For the residual \(U=F-cV\) the formal calculation differentiates
+\(\pd F\) using its expression in terms of \(u\) and \(\Phi'\).
+In this way only two classical derivatives of \(u\) are needed. Put
+\(f=\pd U\). The weighted construction produces an equivalence class
+of solutions of \(\pd A=-mU\). The proof extends the weak identity
+across the puncture. Given a \(C^1\) representative \(A\), compact
+tests show \(\pd A=-mU=\pb f\) pointwise. The singular weight
+implies \(A(0)=0\).
+
+For a tangent vector \(\xi\in\C\) define the real-linear form
+\(\omega_z(\xi)=\xi f(z)+\bar\xi A(z)\). The last differential
+identity is precisely the symmetry of \(D\omega_z\). Define
+\begin{equation}\label{eq:radial}
+ S(z)=\int_0^1\omega_{tz}(z)\,\dd t .
+\end{equation}
+On any compact subdisk the integrand and its first derivative in
+\(z\) are continuous and bounded. Differentiating in direction
+\(\xi\) and using symmetry gives
+\[
+ DS(z)\xi
+ =\int_0^1 \big[t(D\omega_{tz}\xi)z+\omega_{tz}(\xi)\big]\,\dd t
+ =\int_0^1 \frac{\dd}{\dd t}\big[t\omega_{tz}(\xi)\big]\,\dd t
+ =\omega_z(\xi).
+\]
+Thus \(S\) is \(C^2\), \(S(0)=0\), \(\pd S=f\) and \(\pb S=A\).
+This supplies the primitive in \eqref{eq:pq}. The quotient \(P\)
+is assigned \(\pd S(0)\) at zero. The value of \(Q\) at zero does
+not affect the integrals.
+
+There is also a direct planar proof of the unweighted \(L^2\) bound.
+Let \(\theta\) be a smooth nondecreasing transition from zero to one
+on \([1,2]\), \(\chi_n=\theta(nd)\), and
+\(J_n=\chi_n\bar z d|S|^2\). With \(C=\sup_{|z|^2\le3/4}|S(z)|\),
+the product rule and Young's inequality give
+\[
+ \chi_n|S|^2\le 8C^2+
+  8\big(|\pd S|^2+d^2|\pb S|^2\big)-4\Re\pb J_n .
+\]
+Indeed the differentiated cutoff contributes
+\(-n\theta'(nd)|z|^2d|S|^2\) to \(\Re\pb J_n\).
+The coefficient \(d-|z|^2\) of \(\chi_n|S|^2\) is at most
+\(-1/2\) outside the core. The integral of \(\pb J_n\) vanishes
+by compact support. Fatou's lemma gives the desired bound. This is
+the approach in \texttt{Hardy3.hardy}.
+
+\subsection{Inverse transport and the weak tests}
+
+The fields in the formal proof are constructed on the original
+domain by a weighted change of variables. Suppose that \(b\in
+L^2(\D;\C)\) and that \(w_0\) is measurable with
+\(|w_0|^2=k|\Phi'|^2\) for a constant \(k>0\). The identity
+\(h\circ\Phi=\mathrm{id}\) implies \(\Phi'\ne0\).
+Using measurable versions, put \(y=(b/w_0)\circ h\). Then
+\[
+ \int_\Omega |y|^2=\frac1k\int_\D |b|^2,\qquad
+ b=w_0(y\circ\Phi)\quad\text{almost everywhere.}
+\]
+For the second assertion, changing the physical representative on
+a null set alters its composite only on the image of that null set
+under \(h\). Differentiability of \(h\) on the open domain suffices
+to make this image null. This is the content of
+\texttt{Physical.Chart.transfer\_L2}.
+
+Write \(Y_i\) for the restored disk fields of \cref{sec:bound}
+and \(T_i\) for the corresponding formal differential expressions
+obtained by the product rule. The construction applies this argument
+first with \(b=\sqrt m Y_i\), \(w_0=\sqrt m\), then with \(b=2T_i\),
+\(w_0=\Phi'\). It gives a vector field \(y_i\) and two real scalar
+fields \(v_i,w_i\) in \(L^2(\Omega)\) such that
+\[
+ y_i\circ\Phi=Y_i,\qquad
+ \Phi'\big((v_i+iw_i)\circ\Phi\big)=2T_i
+ \quad\text{almost everywhere.}
+\]
+All three fields and both identities are constructed. To identify
+the scalars as the weak divergence and curl with the required
+boundary condition, the formal argument still needs
+\begin{align*}
+ \int_\Omega (v_i q+y_i\cdot\nabla q)&=0 &&(q\in H^1_0(\Omega)),\\
+ \int_\Omega (w_i q+y_i\cdot J\nabla q)&=0 &&(q\in H^1(\Omega)).
+\end{align*}
+These are precisely the two clauses of
+\texttt{Physical.Transported.Tests} for the specified fields.
+In particular, \eqref{eq:ident} as an equality of squared norms
+alone would not imply these weak identities.
+
+
+\subsection{What the final theorem requires}
+
+For a fixed interior point, the Lean definition
+\texttt{Physical.Minimizer.comparisonOfMinimum} returns
+\texttt{Transfer.ComparisonData}. It computes the mass and derivative
+terms from the two quotients, the restored plane wave and the chart.
+The norm comparisons, the cutoff limits in \eqref{eq:der} and the
+identification of the weighted integral are proved within the file.
+The pointwise conclusion is \texttt{Physical.Attained.gradient}.
+The theorem \texttt{Physical.Minimizer.hot\_spots} gives nonvanishing
+of the derivative, exclusion of interior extrema and equality of the
+suprema and infima on every positive-width boundary layer. Starting
+with one chart, it recenters by
+\(z\mapsto(z+a)/(1+\bar a z)\) at \(a=h(p)\).
+
+The following mathematical steps are still inputs to that argument.
+\begin{enumerate}
+\item The minimizing class must have an interior \(C^2\) representative.
+Its gradient agreement and eigenvalue positivity are derived above.
+\item One conformal chart with holomorphic inverse is supplied.
+The Riemann mapping theorem for the given domain is needed to
+construct it from simple connectivity.
+\item The potential property for every weakly divergence-free
+\(L^2\) field on \(\Omega\) is supplied. It requires a global
+\(H^1\) potential with the specified rotated gradient.
+\item For each recentered residual, the weighted solution needs
+a \(C^1\) representative in the open disk. The distributional
+equation alone does not supply this regularity in the Lean file.
+\item The two weak test identities in the preceding subsection are
+required for the transported fields at each center.
+\end{enumerate}
+In particular the earlier premise named \texttt{build} is absent,
+but the construction is conditional on these facts. Passing from the
+original hypotheses of \cref{th:main} to all these inputs is unfinished.
+For \cref{cor:flow}, the spectral representation and interior estimates
+needed for uniform gradient convergence also remain outside the
+formal proof.
+
+
+
+\begin{thebibliography}{DJYZ}
+\small\raggedright
+\bibitem[Ba]{Ba} R.~Ba\~nuelos,
+\emph{Hot spots:\ From smooth to nonsmooth simply connected planar domains},
+\arxiv{2610.32920}, 2026.
+\bibitem[BL]{BL} R.~Ba\~nuelos,
+\emph{Hot spots on simply connected Lipschitz domains},
+\arxiv{2611.41035}, 2026.
+\bibitem[B]{B} K.~Burdzy,
+\emph{The \textquotedblleft hot spots\textquotedblright\ problem in planar domains with one hole},
+\arxiv{math/0405472}, 2004.
+\bibitem[Br]{Br} K.~Burdzy,
+\emph{Removing boundary smoothness from the hot-spots conclusion in
+the simple-eigenvalue case}, \arxiv{2610.12622}, 2026.
+\bibitem[CH]{CH} Anonymous,
+\emph{Epstein zeta stability and heat flow on the checkerboard torus},
+companion manuscript, 28 December 2026.
+\bibitem[DJY]{DJY} H.~Deng, X.~Jiang and X.~Yang,
+\emph{Strict hot spots of second Neumann eigenfunctions on simply
+connected Lipschitz domains in Riemannian surfaces of nonpositive
+curvature}, \arxiv{2612.20931v1}, 2026.
+\bibitem[DJYZ]{DJYZ} H.~Deng, X.~Jiang, X.~Yang and J.~Zou,
+\emph{Strict hot spots of second Neumann eigenfunctions on simply
+connected Lipschitz domains in two-dimensional space forms},
+\arxiv{2611.38451}, 2026.
+\bibitem[Li]{Li} Y.~Li,
+\emph{Strict hot spots and absence of interior critical points
+on simply connected planar H\"older domains}, \arxiv{2611.29324v3}, 2026.
+\bibitem[O]{O} OpenAI,
+\href{https://github.com/openai/math/tree/main/preprints/Strict-hot-spots-and-absence-of-interior-critical-points-on-smooth-simply-connected-planar-domains-September-24-2026}{\emph{Strict hot spots and absence of interior critical points on
+smooth simply connected planar domains}}, preprint, 24 September 2026.
+\bibitem[OL]{OL} OpenAI, \href{https://github.com/openai/math/blob/main/lean/docs/369.md}{\emph{Hot spots, problem 369}},
+\href{https://github.com/openai/math/blob/main/lean/ComparatorChallenges/HotSpots.lean}{Lean statement}
+and \href{https://github.com/openai/math/blob/main/lean/OAI/Analysis/HotSpots/Main.lean}{implementation},
+accessed 28 December 2026.
+\end{thebibliography}
+\end{document}
+% License for the adapted OpenAI typesetting material.
+%                                  Apache License
+%                            Version 2.0, January 2004
+%                         http://www.apache.org/licenses/
+% 
+%    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+% 
+%    1. Definitions.
+% 
+%       "License" shall mean the terms and conditions for use, reproduction,
+%       and distribution as defined by Sections 1 through 9 of this document.
+% 
+%       "Licensor" shall mean the copyright owner or entity authorized by
+%       the copyright owner that is granting the License.
+% 
+%       "Legal Entity" shall mean the union of the acting entity and all
+%       other entities that control, are controlled by, or are under common
+%       control with that entity. For the purposes of this definition,
+%       "control" means (i) the power, direct or indirect, to cause the
+%       direction or management of such entity, whether by contract or
+%       otherwise, or (ii) ownership of fifty percent (50%) or more of the
+%       outstanding shares, or (iii) beneficial ownership of such entity.
+% 
+%       "You" (or "Your") shall mean an individual or Legal Entity
+%       exercising permissions granted by this License.
+% 
+%       "Source" form shall mean the preferred form for making modifications,
+%       including but not limited to software source code, documentation
+%       source, and configuration files.
+% 
+%       "Object" form shall mean any form resulting from mechanical
+%       transformation or translation of a Source form, including but
+%       not limited to compiled object code, generated documentation,
+%       and conversions to other media types.
+% 
+%       "Work" shall mean the work of authorship, whether in Source or
+%       Object form, made available under the License, as indicated by a
+%       copyright notice that is included in or attached to the work
+%       (an example is provided in the Appendix below).
+% 
+%       "Derivative Works" shall mean any work, whether in Source or Object
+%       form, that is based on (or derived from) the Work and for which the
+%       editorial revisions, annotations, elaborations, or other modifications
+%       represent, as a whole, an original work of authorship. For the purposes
+%       of this License, Derivative Works shall not include works that remain
+%       separable from, or merely link (or bind by name) to the interfaces of,
+%       the Work and Derivative Works thereof.
+% 
+%       "Contribution" shall mean any work of authorship, including
+%       the original version of the Work and any modifications or additions
+%       to that Work or Derivative Works thereof, that is intentionally
+%       submitted to Licensor for inclusion in the Work by the copyright owner
+%       or by an individual or Legal Entity authorized to submit on behalf of
+%       the copyright owner. For the purposes of this definition, "submitted"
+%       means any form of electronic, verbal, or written communication sent
+%       to the Licensor or its representatives, including but not limited to
+%       communication on electronic mailing lists, source code control systems,
+%       and issue tracking systems that are managed by, or on behalf of, the
+%       Licensor for the purpose of discussing and improving the Work, but
+%       excluding communication that is conspicuously marked or otherwise
+%       designated in writing by the copyright owner as "Not a Contribution."
+% 
+%       "Contributor" shall mean Licensor and any individual or Legal Entity
+%       on behalf of whom a Contribution has been received by Licensor and
+%       subsequently incorporated within the Work.
+% 
+%    2. Grant of Copyright License. Subject to the terms and conditions of
+%       this License, each Contributor hereby grants to You a perpetual,
+%       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+%       copyright license to reproduce, prepare Derivative Works of,
+%       publicly display, publicly perform, sublicense, and distribute the
+%       Work and such Derivative Works in Source or Object form.
+% 
+%    3. Grant of Patent License. Subject to the terms and conditions of
+%       this License, each Contributor hereby grants to You a perpetual,
+%       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+%       (except as stated in this section) patent license to make, have made,
+%       use, offer to sell, sell, import, and otherwise transfer the Work,
+%       where such license applies only to those patent claims licensable
+%       by such Contributor that are necessarily infringed by their
+%       Contribution(s) alone or by combination of their Contribution(s)
+%       with the Work to which such Contribution(s) was submitted. If You
+%       institute patent litigation against any entity (including a
+%       cross-claim or counterclaim in a lawsuit) alleging that the Work
+%       or a Contribution incorporated within the Work constitutes direct
+%       or contributory patent infringement, then any patent licenses
+%       granted to You under this License for that Work shall terminate
+%       as of the date such litigation is filed.
+% 
+%    4. Redistribution. You may reproduce and distribute copies of the
+%       Work or Derivative Works thereof in any medium, with or without
+%       modifications, and in Source or Object form, provided that You
+%       meet the following conditions:
+% 
+%       (a) You must give any other recipients of the Work or
+%           Derivative Works a copy of this License; and
+% 
+%       (b) You must cause any modified files to carry prominent notices
+%           stating that You changed the files; and
+% 
+%       (c) You must retain, in the Source form of any Derivative Works
+%           that You distribute, all copyright, patent, trademark, and
+%           attribution notices from the Source form of the Work,
+%           excluding those notices that do not pertain to any part of
+%           the Derivative Works; and
+% 
+%       (d) If the Work includes a "NOTICE" text file as part of its
+%           distribution, then any Derivative Works that You distribute must
+%           include a readable copy of the attribution notices contained
+%           within such NOTICE file, excluding those notices that do not
+%           pertain to any part of the Derivative Works, in at least one
+%           of the following places: within a NOTICE text file distributed
+%           as part of the Derivative Works; within the Source form or
+%           documentation, if provided along with the Derivative Works; or,
+%           within a display generated by the Derivative Works, if and
+%           wherever such third-party notices normally appear. The contents
+%           of the NOTICE file are for informational purposes only and
+%           do not modify the License. You may add Your own attribution
+%           notices within Derivative Works that You distribute, alongside
+%           or as an addendum to the NOTICE text from the Work, provided
+%           that such additional attribution notices cannot be construed
+%           as modifying the License.
+% 
+%       You may add Your own copyright statement to Your modifications and
+%       may provide additional or different license terms and conditions
+%       for use, reproduction, or distribution of Your modifications, or
+%       for any such Derivative Works as a whole, provided Your use,
+%       reproduction, and distribution of the Work otherwise complies with
+%       the conditions stated in this License.
+% 
+%    5. Submission of Contributions. Unless You explicitly state otherwise,
+%       any Contribution intentionally submitted for inclusion in the Work
+%       by You to the Licensor shall be under the terms and conditions of
+%       this License, without any additional terms or conditions.
+%       Notwithstanding the above, nothing herein shall supersede or modify
+%       the terms of any separate license agreement you may have executed
+%       with Licensor regarding such Contributions.
+% 
+%    6. Trademarks. This License does not grant permission to use the trade
+%       names, trademarks, service marks, or product names of the Licensor,
+%       except as required for reasonable and customary use in describing the
+%       origin of the Work and reproducing the content of the NOTICE file.
+% 
+%    7. Disclaimer of Warranty. Unless required by applicable law or
+%       agreed to in writing, Licensor provides the Work (and each
+%       Contributor provides its Contributions) on an "AS IS" BASIS,
+%       WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+%       implied, including, without limitation, any warranties or conditions
+%       of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+%       PARTICULAR PURPOSE. You are solely responsible for determining the
+%       appropriateness of using or redistributing the Work and assume any
+%       risks associated with Your exercise of permissions under this License.
+% 
+%    8. Limitation of Liability. In no event and under no legal theory,
+%       whether in tort (including negligence), contract, or otherwise,
+%       unless required by applicable law (such as deliberate and grossly
+%       negligent acts) or agreed to in writing, shall any Contributor be
+%       liable to You for damages, including any direct, indirect, special,
+%       incidental, or consequential damages of any character arising as a
+%       result of this License or out of the use or inability to use the
+%       Work (including but not limited to damages for loss of goodwill,
+%       work stoppage, computer failure or malfunction, or any and all
+%       other commercial damages or losses), even if such Contributor
+%       has been advised of the possibility of such damages.
+% 
+%    9. Accepting Warranty or Additional Liability. While redistributing
+%       the Work or Derivative Works thereof, You may choose to offer,
+%       and charge a fee for, acceptance of support, warranty, indemnity,
+%       or other liability obligations and/or rights consistent with this
+%       License. However, in accepting such obligations, You may act only
+%       on Your own behalf and on Your sole responsibility, not on behalf
+%       of any other Contributor, and only if You agree to indemnify,
+%       defend, and hold each Contributor harmless for any liability
+%       incurred by, or claims asserted against, such Contributor by reason
+%       of your accepting any such warranty or additional liability.
+% 
+%    END OF TERMS AND CONDITIONS
+% 
+%    APPENDIX: How to apply the Apache License to your work.
+% 
+%       To apply the Apache License to your work, attach the following
+%       boilerplate notice, with the fields enclosed by brackets "[]"
+%       replaced with your own identifying information. (Don't include
+%       the brackets!)  The text should be enclosed in the appropriate
+%       comment syntax for the file format. We also recommend that a
+%       file or class name and description of purpose be included on the
+%       same "printed page" as the copyright notice for easier
+%       identification within third-party archives.
+% 
+%    Copyright [yyyy] [name of copyright owner]
+% 
+%    Licensed under the Apache License, Version 2.0 (the "License");
+%    you may not use this file except in compliance with the License.
+%    You may obtain a copy of the License at
+% 
+%        http://www.apache.org/licenses/LICENSE-2.0
+% 
+%    Unless required by applicable law or agreed to in writing, software
+%    distributed under the License is distributed on an "AS IS" BASIS,
+%    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+%    See the License for the specific language governing permissions and
+%    limitations under the License.
